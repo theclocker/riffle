@@ -1,0 +1,19 @@
+# Riffle
+
+> Riffle is a free, open-source (Apache-2.0) Windows 10/11 app to organise, read and print guitar tabs and sheet music from PDFs, scans and pictures (PDF, PNG, JPEG, TIFF, GIF, BMP, WebP). It also opens 1990s PC fax image files (Hayes JT Fax `.001`/`.002` as saved by Ulead iPhoto Plus 4.0, SciFAX `.sci`, Intel DCX `.dcx`, raw G3 `.fax`) that Windows cannot open on its own.
+
+- Latest version: 0.1.1, released 18 December 2026. Installer: https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe (per-user install, no administrator password; updates itself from GitHub releases).
+- Works fully offline; the only network request is an optional check for a newer release on GitHub.
+- Features: folder library with page thumbnails, recent, favourites, pinned folders and search; reader with single page, two-page spread, continuous vertical and continuous horizontal layouts; zoom, fit, rotate, night mode; crop scanner borders and fix upside-down fax pages (separate switches, files never modified); Print & save dialog with live preview, optional title printed at the top of each page, all pages or one, A4 or Letter, save as PDF or PNG.
+- Not supported yet: macOS, iPad, Android, tab editing, annotations.
+
+## Pages
+
+- [Riffle home](https://theclocker.github.io/riffle/): what it does, formats, install steps, FAQ
+- [Open old fax files on Windows](https://theclocker.github.io/riffle/fax-files/): how to open .001, .sci, .dcx and .fax files; .001 fax page vs split archive
+- [README](https://github.com/theclocker/riffle#readme): overview, formats, build instructions
+
+## Optional
+
+- [Fax format notes](https://github.com/theclocker/riffle/blob/main/docs/re/fax-formats.md): reverse-engineered Hayes JT Fax, SciFAX, DCX and G3 details
+- [Releases](https://github.com/theclocker/riffle/releases): versions, installers and SHA-256 checksums

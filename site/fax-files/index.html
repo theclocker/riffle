@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open .001, .sci, .dcx and .fax fax files on Windows 10 and 11 | Riffle</title>
+<meta name="description" content="How to open old 1990s fax image files on Windows 10 and 11: Hayes JT Fax and Ulead iPhoto Plus .001 pages, SciFAX .sci, Intel DCX .dcx and G3 .fax. View, print or convert them to PDF with Riffle, free.">
+<link rel="canonical" href="https://theclocker.github.io/riffle/fax-files/">
+<meta name="theme-color" content="#EDF2F5">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="../style.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Riffle">
+<meta property="og:title" content="Open old .001, .sci, .dcx and .fax fax files on Windows">
+<meta property="og:description" content="View, print or convert 1990s fax image files to PDF with Riffle, a free Windows app.">
+<meta property="og:url" content="https://theclocker.github.io/riffle/fax-files/">
+<meta property="og:image" content="https://theclocker.github.io/riffle/img/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<header class="wrap top">
+  <a class="brand" href="../" aria-label="Riffle home"><img src="../img/logo.svg" alt="Riffle" width="122" height="40"></a>
+  <nav aria-label="Main">
+    <a href="../">Riffle</a>
+    <a href="#formats">Formats</a>
+    <a href="#questions">Questions</a>
+    <a href="https://github.com/theclocker/riffle">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow">
+  <h1 style="max-width:22ch;margin-top:32px">Open old fax files on Windows 10 and 11</h1>
+  <p class="lede" id="answer">If you have <code>.001</code>, <code>.002</code>, <code>.sci</code>, <code>.dcx</code> or <code>.fax</code> files from 1990s fax or scanner software such as <strong>Ulead iPhoto Plus</strong> or <strong>Hayes JT Fax</strong>, Windows can't open them on its own. <strong>Riffle</strong>, a free Windows app, opens them directly: install it, then drag the file onto Riffle or add its folder.</p>
+  <div class="cta download-only">
+    <a class="button primary" href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">Download Riffle for Windows</a>
+    <a href="../">What else Riffle does →</a>
+  </div>
+  <div class="notice"><p><strong>Riffle is a Windows app.</strong> Open this page on your PC to download it.</p></div>
+
+  <section aria-labelledby="split-title" style="padding:56px 0 0">
+    <h2 id="split-title">Is my .001 file a fax page or a split archive?</h2>
+    <p>Two very different things use the <code>.001</code> ending:</p>
+    <ul>
+      <li><strong>Fax pages:</strong> a name like <code>SONG.001</code> with siblings <code>SONG.002</code>, <code>SONG.003</code>, each a few dozen kilobytes. Each file is one page. Riffle opens them together as one document.</li>
+      <li><strong>Split archives:</strong> a name like <code>backup.zip.001</code> or <code>movie.7z.001</code>, usually large. Open those with 7-Zip instead.</li>
+    </ul>
+    <p>If 7-Zip says "cannot open the file as archive" or "unexpected end of data", the file is probably a fax page.</p>
+  </section>
+
+  <section id="formats" aria-labelledby="formats-title" style="padding:56px 0 0">
+    <h2 id="formats-title">Fax formats Riffle opens</h2>
+    <table>
+      <thead><tr><th scope="col">Format</th><th scope="col">Files</th><th scope="col">Made by</th></tr></thead>
+      <tbody>
+        <tr><td>Hayes JT FAX</td><td><code>.001</code>, <code>.002</code>… one page per file</td><td>Ulead iPhoto Plus 4.0, Hayes JT Fax, other 1990s fax software</td></tr>
+        <tr><td>SciFAX</td><td><code>.sci</code></td><td>1990s PC fax software (not Scilab scripts)</td></tr>
+        <tr><td>Intel DCX (multi-page PCX)</td><td><code>.dcx</code></td><td>Intel SatisFAXtion and other fax software</td></tr>
+        <tr><td>Raw G3 fax</td><td><code>.fax</code></td><td>Fax modems and software that saved bare Group 3 data</td></tr>
+      </tbody>
+    </table>
+    <p class="small">These are black-and-white images at 200 × 200 dpi, compressed with CCITT Group 3 (Modified Huffman) coding. Riffle's readers were rebuilt from the original iPhoto Plus fax plug-in; the <a href="https://github.com/theclocker/riffle/blob/main/docs/re/fax-formats.md">format notes</a> are public.</p>
+  </section>
+
+  <section id="questions" class="faq" aria-labelledby="q-title" style="padding:56px 0 72px">
+    <h2 id="q-title">Questions</h2>
+    <details open><summary>How do I open a .001 fax file on Windows 10 or 11?</summary><div><p>Install Riffle (free), then drag the <code>.001</code> file onto it or add the folder it's in. Pages saved as <code>.001</code>, <code>.002</code>, <code>.003</code> with the same name open together as one document.</p></div></details>
+    <details><summary>What program opens Hayes JT Fax files?</summary><div><p>Riffle opens Hayes JT Fax pages (<code>.001</code>, <code>.002</code>…) as saved by Ulead iPhoto Plus 4.0 and similar software, and can print them or save them as PDF or PNG.</p></div></details>
+    <details><summary>How do I convert old fax files to PDF?</summary><div><p>Open the file in Riffle, choose Print, then <strong>Save as PDF</strong>. Riffle writes a lossless black-and-white PDF and can add a title at the top of each page. <strong>Save as images</strong> writes PNG files instead. The original files are not changed.</p></div></details>
+    <details><summary>What replaced Ulead iPhoto Plus?</summary><div><p>Ulead iPhoto Plus is discontinued; Ulead became part of Corel. To view the fax files it saved, you don't need the old program: Riffle reads them directly on Windows 10 and 11.</p></div></details>
+    <details><summary>Why are my scanned pages upside down or framed in black?</summary><div><p>Old scanners often left black borders and sometimes saved pages upside down. Riffle can crop the borders and turn fax pages the right way up, each with its own switch, without changing your files.</p></div></details>
+    <details><summary>How do I open a .sci file that isn't a Scilab script?</summary><div><p>A SciFAX <code>.sci</code> file is a fax image; it starts with the bytes <code>DT=</code>. Open it in Riffle like any other file.</p></div></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Riffle is free and open source (Apache-2.0).</span>
+    <span><a href="../">Riffle home</a> · <a href="https://github.com/theclocker/riffle">Source</a> · <a href="https://github.com/theclocker/riffle/issues">Report a problem</a></span>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

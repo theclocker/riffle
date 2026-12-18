@@ -3,167 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riffle — a calm library and reader for your guitar tabs</title>
-<meta name="description" content="Riffle keeps your scanned guitar tabs in one place: browse folders, preview pages, read, print and save them as PDF or images. Free for Windows.">
+<title>Riffle: free guitar tab and sheet music reader for Windows</title>
+<meta name="description" content="Riffle is a free, open-source Windows app to organise, read and print your guitar tabs and sheet music: PDFs, scans and pictures, with page previews, two-page and scrolling layouts, and old 1990s fax files too.">
+<link rel="canonical" href="https://theclocker.github.io/riffle/">
+<meta name="theme-color" content="#EDF2F5">
 <link rel="icon" href="img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root {
-  --canvas: #EDF2F5; --chrome: #E2EAF0; --raised: #F8FAFC; --hairline: #CCD7E0;
-  --text: #142029; --muted: #465663; --accent: #1D6A93; --wash: #D3E5EF;
+<link rel="preload" href="fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riffle">
+<meta property="og:title" content="Riffle: free guitar tab and sheet music reader for Windows">
+<meta property="og:description" content="Organise, read and print your guitar tabs and sheet music: PDFs, scans and pictures. Free and open source.">
+<meta property="og:url" content="https://theclocker.github.io/riffle/">
+<meta property="og:image" content="https://theclocker.github.io/riffle/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Riffle logo beside a stack of tab pages">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Riffle",
+  "description": "Free, open-source Windows app to organise, read and print guitar tabs and sheet music from PDFs, scans and pictures, including 1990s fax image files (.001, .sci, .dcx, .fax).",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+  "softwareVersion": "0.1.1",
+  "datePublished": "2026-12-18",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe",
+  "url": "https://theclocker.github.io/riffle/",
+  "codeRepository": "https://github.com/theclocker/riffle",
+  "image": "https://theclocker.github.io/riffle/img/og-card.jpg",
+  "screenshot": "https://theclocker.github.io/riffle/img/reader.jpg",
+  "fileFormat": ["application/pdf", "image/png", "image/jpeg", "image/tiff", "image/gif", "image/bmp", "image/webp"]
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; font: 17px/1.6 Figtree, system-ui, sans-serif; color: var(--text); background: var(--canvas); }
-a { color: var(--accent); }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-header.top img { height: 40px; }
-header.top nav a { margin-left: 22px; text-decoration: none; color: var(--muted); font-weight: 500; }
-header.top nav a:hover { color: var(--accent); }
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding: 48px 0 72px; }
-.hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; margin: 0 0 18px; font-weight: 800; letter-spacing: -0.01em; }
-.hero p.lede { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.button { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 17px; }
-.button.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(29, 106, 147, .3); }
-.button.primary:hover { background: #185a7d; }
-.button.secondary { background: var(--raised); color: var(--text); border: 1px solid var(--hairline); }
-.button svg { width: 20px; height: 20px; }
-.meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
-.shot { border-radius: 12px; border: 1px solid var(--hairline); box-shadow: 0 24px 60px rgba(20, 32, 41, .18); width: 100%; display: block; background: #fff; }
-section { padding: 64px 0; }
-section.band { background: var(--raised); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
-h2 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 800; }
-.sub { color: var(--muted); margin: 0 0 36px; max-width: 46em; }
-.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: center; margin-bottom: 64px; }
-.feature:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-.feature:nth-child(even) .copy { order: 2; }
-.feature h3 { font-size: 24px; margin: 0 0 10px; }
-.feature p { color: var(--muted); margin: 0 0 12px; }
-.feature ul { margin: 0; padding-left: 20px; color: var(--muted); }
-.formats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.formats span { background: var(--wash); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-.step { background: var(--raised); border: 1px solid var(--hairline); border-radius: 14px; padding: 22px; }
-.step b { display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; align-items: center; justify-content: center; margin-bottom: 10px; }
-.step p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-.note { margin-top: 26px; padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--wash); border-radius: 0 10px 10px 0; font-size: 16px; }
-footer { padding: 40px 0 56px; color: var(--muted); font-size: 15px; }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-@media (max-width: 860px) {
-  .hero, .feature, .feature:nth-child(even) { grid-template-columns: 1fr; }
-  .feature:nth-child(even) .copy { order: 0; }
-  .steps { grid-template-columns: 1fr; }
-  header.top nav { display: none; }
-}
-</style>
+</script>
 </head>
 <body>
+<a class="skip" href="#download">Skip to download</a>
 <header class="wrap top">
-  <img src="img/logo.svg" alt="Riffle">
-  <nav>
-    <a href="#features">Features</a>
+  <a class="brand" href="./" aria-label="Riffle home"><img src="img/logo.svg" alt="Riffle" width="122" height="40"></a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
     <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
     <a href="https://github.com/theclocker/riffle">GitHub</a>
   </nav>
 </header>
 
-<main>
+<main id="main">
 <div class="wrap hero">
   <div>
-    <h1>Your guitar tabs, finally in one calm place.</h1>
-    <p class="lede">Riffle keeps your scanned and downloaded tabs together: browse your folders, preview any page, read comfortably, then print or save them as PDF or images.</p>
-    <div class="cta">
-      <a class="button primary" id="download" href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    <h1>Your tab collection, organised and easy to read.</h1>
+    <p class="lede">Riffle is a free Windows app for your guitar tabs and sheet music: PDFs, scans and pictures. Browse your folders with real page previews, read one page, two pages or a scrolling strip, and print or save exactly what you need.</p>
+    <div class="cta download-only" id="download">
+      <a class="button primary" href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         Download for Windows
       </a>
-      <a class="button secondary" href="https://github.com/theclocker/riffle/releases">All releases</a>
+      <a href="#how">See how it works ↓</a>
     </div>
-    <div class="meta" id="version">Free · Windows 10 and 11 (64-bit) · installs without an administrator password</div>
+    <p class="meta download-only" id="version">Free · Version 0.1.1 (18 December 2026) · 30 MB · Windows 10 and 11 · no administrator password</p>
+    <div class="notice" id="platform-notice">
+      <p><strong>Riffle is a Windows app for your PC.</strong> Send yourself the link and download it there.</p>
+      <div class="cta">
+        <button class="button secondary" type="button" id="copy-link">Copy link</button>
+        <a class="button secondary" href="mailto:?subject=Riffle%20for%20Windows&amp;body=Download%20Riffle%20on%20your%20PC%3A%20https%3A%2F%2Ftheclocker.github.io%2Friffle%2F">Email me the link</a>
+      </div>
+      <p class="small" style="margin:12px 0 0"><a href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">Download anyway</a></p>
+    </div>
+    <p class="trust"><b>Open source</b> · no account · no ads · nothing collected</p>
   </div>
-  <img class="shot" src="img/library.png" alt="Riffle's library: recently read tabs, pinned folders and libraries">
+  <div class="stage">
+    <img src="img/reader.jpg" alt="Riffle showing two pages of a guitar tab side by side, with page thumbnails below" width="1456" height="908" fetchpriority="high">
+  </div>
 </div>
 
-<section class="band" id="features">
-  <div class="wrap">
-    <h2>Made for musicians, not file managers</h2>
-    <p class="sub">Everything works with just the mouse, and a one-minute tour shows you around the first time you open it.</p>
-
-    <div class="feature">
-      <div class="copy">
-        <h3>Browse like a drive, read like a book</h3>
-        <p>Add the folders where your tabs live. Riffle shows them with real page previews, so you find the song by looking at it.</p>
-        <ul><li>Preview panel with page details</li><li>Recent, favourites and pinned folders</li><li>Search by name across every library</li></ul>
+<section class="band" aria-labelledby="problem-title">
+  <div class="wrap problems">
+    <div>
+      <h2 id="problem-title">Sound familiar?</h2>
+      <p class="sub">Tabs pile up over the years, and ordinary file and PDF apps were never made for reading music.</p>
+      <div class="cards">
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></span><p><strong>Tabs everywhere.</strong> Song PDFs in Downloads, photos on your phone, scans from years ago in folders called <code>SCAN0042</code>.</p></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><p><strong>Awkward to read.</strong> A tall page on a wide screen means tiny notes or constant scrolling.</p></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></span><p><strong>Fiddly to print.</strong> Black scanner borders, pages upside down, and no name on the printout.</p></div>
       </div>
-      <img class="shot" src="img/folder.png" alt="A folder of tabs with a preview panel">
+      <p style="margin:20px 0 0"><strong>Riffle puts every tab in one place and makes it easy to read and print.</strong></p>
+    </div>
+    <img class="archive" src="img/tab-archive.jpg" alt="An illustration of a box of old music pages with a floppy disk and a CD: the kind of collection Riffle brings together" width="1120" height="840" loading="lazy">
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title">How it works</h2>
+    <p class="sub">Three steps, and everything works with just the mouse. A one-minute tour shows you around the first time.</p>
+    <div class="steps">
+      <div class="step"><h3>Install</h3><p>One minute, no administrator password.</p></div>
+      <div class="step"><h3>Add your tab folders</h3><p>Riffle finds every page. Nothing is moved or changed.</p></div>
+      <div class="step"><h3>Read or print</h3><p>One page, two pages, or a scrolling strip.</p></div>
     </div>
 
     <div class="feature">
+      <div class="copy">
+        <h3>Your library, at a glance</h3>
+        <p>Every folder shows real page previews, so you find a song by looking at it.</p>
+        <ul>
+          <li><b>Pick up where you left off</b> with recent tabs</li>
+          <li><b>Favourites and pinned folders</b> for the songs you play most</li>
+          <li><b>Search by name</b> across all your folders</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/folder.jpg" alt="A folder of tabs in Riffle with page thumbnails and a preview panel" width="1456" height="908" loading="lazy">
+    </div>
+
+    <div class="feature flip">
       <div class="copy">
         <h3>Four ways to read</h3>
-        <p>Single page, two pages side by side like an open magazine, or one continuous strip that scrolls down or sideways.</p>
-        <ul><li>Zoom, fit page or fit width</li><li>Rotate, and a night mode for dark rooms</li><li>Page strip for jumping around</li></ul>
+        <p>Single page, two pages side by side like an open book, or one continuous strip that scrolls down or sideways.</p>
+        <ul>
+          <li><b>Zoom and fit</b> to the page or the width</li>
+          <li><b>Rotate</b> pages, and a <b>night mode</b> for dark rooms</li>
+          <li><b>Page strip</b> to jump anywhere</li>
+        </ul>
       </div>
-      <img class="shot" src="img/reader.png" alt="Two pages of a tab side by side">
+      <img class="shot" src="img/scroll.jpg" alt="A tab scrolling as one continuous strip in Riffle" width="1456" height="908" loading="lazy">
     </div>
 
     <div class="feature">
       <div class="copy">
-        <h3>Old scans, cleaned up</h3>
-        <p>Black scanner borders are cropped away and pages scanned upside down are turned the right way up. Your files are never changed.</p>
-        <div class="formats"><span>PDF</span><span>PNG</span><span>JPEG</span><span>TIFF</span><span>GIF</span><span>BMP</span><span>WebP</span><span>Fax (.001, .sci, .dcx, .fax)</span></div>
+        <h3>Print and save, your way</h3>
+        <p>See exactly what you'll get. Add a song title at the top, choose the pages and paper, then print, save as PDF or save as pictures.</p>
+        <ul>
+          <li><b>Crop scanner borders</b> and <b>fix upside-down pages</b>, each with its own switch</li>
+          <li><b>Your files never change:</b> cleanup happens only on screen and in what you print</li>
+        </ul>
       </div>
-      <img class="shot" src="img/scroll.png" alt="Continuous vertical scrolling through a tab">
+      <img class="shot" src="img/print.jpg" alt="Riffle's Print and save dialog with a live preview, a title field and page options" width="1456" height="908" loading="lazy">
     </div>
 
-    <div class="feature">
+    <div class="feature flip">
       <div class="copy">
-        <h3>Print, or save as PDF or images</h3>
-        <p>See exactly what you'll get before printing. Add a title to the top of the page, choose the pages and paper, and print or save.</p>
+        <h3>Even 1990s fax files</h3>
+        <p>Have <code>.001</code>, <code>.dcx</code>, <code>.sci</code> or <code>.fax</code> files from old scanner or fax software, such as Ulead iPhoto Plus? Riffle opens those too, with no plugins and no converting.</p>
+        <p><a href="fax-files/">How to open old .001 fax files →</a></p>
       </div>
-      <img class="shot" src="img/print.png" alt="The Print and save dialog with a preview">
+      <img class="shot" src="img/library.jpg" alt="Riffle's home screen with recently read tabs and pinned folders" width="1456" height="908" loading="lazy">
     </div>
   </div>
 </section>
 
-<section id="install">
+<section class="band" aria-labelledby="formats-title">
+  <div class="wrap narrow">
+    <h2 id="formats-title">Will it open my files?</h2>
+    <p class="sub">Very likely. Riffle reads the formats tabs and sheet music usually come in.</p>
+    <table>
+      <thead><tr><th scope="col">What you have</th><th scope="col">File endings</th><th scope="col">Opens?</th></tr></thead>
+      <tbody>
+        <tr><td>PDF tab books and downloads</td><td><code>.pdf</code></td><td class="yes">Yes</td></tr>
+        <tr><td>Photos and scans</td><td><code>.png</code> <code>.jpg</code> <code>.tif</code> <code>.gif</code> <code>.bmp</code> <code>.webp</code></td><td class="yes">Yes</td></tr>
+        <tr><td>1990s fax pages (Ulead iPhoto Plus, Hayes JT Fax)</td><td><code>.001</code>, <code>.002</code>… (one document)</td><td class="yes">Yes</td></tr>
+        <tr><td>SciFAX, Intel DCX and G3 fax files</td><td><code>.sci</code> <code>.dcx</code> <code>.fax</code></td><td class="yes">Yes</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Not sure? Try it. Riffle never changes your files.</p>
+  </div>
+</section>
+
+<section id="install" aria-labelledby="install-title">
   <div class="wrap">
-    <h2>Install in a minute</h2>
-    <p class="sub">Riffle installs for your user account only, so it never asks for an administrator password. It updates itself when a new version comes out.</p>
+    <h2 id="install-title">Install in a minute</h2>
+    <p class="sub">Riffle installs for your user account only, so it never asks for an administrator password, and it updates itself when a new version comes out.</p>
     <div class="steps">
-      <div class="step"><b>1</b><h3>Download</h3><p>Get <strong>Riffle-Setup.exe</strong> with the button above.</p></div>
-      <div class="step"><b>2</b><h3>Run it</h3><p>Choose where to install, tick the desktop shortcut if you like, and press <strong>Install</strong>.</p></div>
-      <div class="step"><b>3</b><h3>Add your tabs</h3><p>Riffle opens with a short tour. Point it at the folder where your tabs are.</p></div>
+      <div class="step"><h3>Download</h3><p>Get <strong>Riffle-Setup.exe</strong> with the button above.</p></div>
+      <div class="step"><h3>Run it</h3><p>Choose a desktop shortcut if you like, then press <strong>Install</strong>.</p></div>
+      <div class="step"><h3>Add your tabs</h3><p>A short tour shows you where everything is.</p></div>
     </div>
-    <p class="note"><strong>“Windows protected your PC”?</strong> Riffle is new and not yet signed with a paid certificate, so Windows SmartScreen may warn you the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-    <p style="margin-top:40px"><img class="shot" style="max-width:560px" src="img/installer.png" alt="The Riffle installer"></p>
+
+    <h3 style="margin-top:56px">If Windows warns you</h3>
+    <p class="sub" style="margin-bottom:0">Riffle is new and made by one person, so it doesn't have the paid certificate Windows looks for yet. Windows shows this warning for every new app like that. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+    <div class="warn" aria-hidden="true">
+      <div class="dialog">
+        <div class="bar"><strong>Windows protected your PC</strong>Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.<br><span class="hot">More info</span></div>
+        <div class="buttons"><span>Don't run</span></div>
+      </div>
+      <div class="dialog">
+        <div class="bar"><strong>Windows protected your PC</strong>App: Riffle-Setup.exe<br>Publisher: Unknown publisher</div>
+        <div class="buttons"><span class="hot">Run anyway</span><span>Don't run</span></div>
+      </div>
+    </div>
+    <p class="small">Simplified drawings of the two warning screens: first click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+    <p class="note">Want to check the download? Each <a href="https://github.com/theclocker/riffle/releases">release</a> lists the installer's SHA-256 fingerprint, and the installer is built automatically from the public source code.</p>
+  </div>
+</section>
+
+<section class="band faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap narrow">
+    <h2 id="faq-title">Questions</h2>
+    <details><summary>Is Riffle really free?</summary><div><p>Yes. Riffle is free and open source under the Apache-2.0 licence: no trial, no account, no ads.</p></div></details>
+    <details><summary>Is it safe? Why does Windows warn me?</summary><div><p>Riffle's installer is built by GitHub from the public source code, and each release publishes its SHA-256 fingerprint. Windows warns because the installer isn't signed with a paid certificate yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p></div></details>
+    <details><summary>My PC says "Smart App Control blocked" it. What now?</summary><div><p>Smart App Control in Windows 11 blocks every unsigned app and has no Run anyway button. Riffle can't install on that PC until it is signed, which is planned. Turning Smart App Control off is a security choice, so we don't recommend it just for Riffle.</p></div></details>
+    <details><summary>Will it change or move my files?</summary><div><p>No. Riffle only reads your files. Cropping, rotating and cleanup happen on screen and in what you print or save.</p></div></details>
+    <details><summary>Which files does it open?</summary><div><p>PDF, PNG, JPEG, TIFF, GIF, BMP and WebP, plus 1990s fax files: <code>.001</code> (Hayes JT Fax and Ulead iPhoto Plus), <code>.sci</code>, <code>.dcx</code> and <code>.fax</code>.</p></div></details>
+    <details><summary>Can I print a song with its title on every page?</summary><div><p>Yes. Choose Print, type the title, pick the pages and paper, and the preview shows the title at the top. The same dialog saves a PDF or pictures.</p></div></details>
+    <details><summary>Does it work on a Mac, iPad or phone?</summary><div><p>Not yet. Riffle runs on Windows 10 and 11 (64-bit) today.</p></div></details>
+    <details><summary>Does it work offline? What does it send?</summary><div><p>Riffle works fully offline. The only thing it does online is ask GitHub whether a newer version exists, and you can turn that off in Settings.</p></div></details>
+    <details><summary>How do I uninstall it?</summary><div><p>Open Windows Settings › Apps, find Riffle and choose Uninstall, like any other app. Your tab files stay where they are.</p></div></details>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap">
+    <h2 id="final-title">Give your tabs a home.</h2>
+    <p>Free for Windows 10 and 11.</p>
+    <a class="button primary download-only" href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">Download for Windows</a>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Riffle is free and open source (Apache-2.0).</span>
-    <span><a href="https://github.com/theclocker/riffle">Source</a> · <a href="https://github.com/theclocker/riffle/issues">Report a problem</a> · <a href="https://github.com/theclocker/riffle/releases">Releases</a></span>
+    <span>Riffle is free and open source (Apache-2.0). Figtree font by Erik Kennedy.</span>
+    <span><a href="https://github.com/theclocker/riffle">Source</a> · <a href="https://github.com/theclocker/riffle/releases">Releases</a> · <a href="fax-files/">Old fax files</a> · <a href="https://github.com/theclocker/riffle/issues">Report a problem</a></span>
   </div>
 </footer>
 
-<script>
-// Show the latest version and download size under the button.
-fetch("https://api.github.com/repos/theclocker/riffle/releases/latest")
-  .then((response) => response.ok ? response.json() : null)
-  .then((release) => {
-    if (!release) return;
-    const setup = (release.assets || []).find((asset) => asset.name === "Riffle-Setup.exe");
-    const size = setup ? ` · ${(setup.size / 1048576).toFixed(0)} MB` : "";
-    document.getElementById("version").textContent =
-      `Version ${release.tag_name.replace(/^v/, "")}${size} · Windows 10 and 11 (64-bit) · no administrator password needed`;
-  })
-  .catch(() => {});
-</script>
+<script src="site.js" defer></script>
 </body>
 </html>
