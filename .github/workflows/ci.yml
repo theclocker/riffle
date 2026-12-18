@@ -20,7 +20,7 @@ jobs:
     name: Test (Linux)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install the pinned Rust toolchain
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
@@ -35,7 +35,7 @@ jobs:
     env:
       GPUI_SHADERS_DIR: ${{ github.workspace }}/build/windows-shaders
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install the pinned Rust toolchain and Windows target
         run: |
           rustup toolchain install
@@ -44,7 +44,7 @@ jobs:
         with:
           tool: cargo-xwin
       - name: LLVM tools for cross-compiling
-        run: ./build/ci-llvm.sh
+        run: bash build/ci-llvm.sh
       - uses: Swatinem/rust-cache@v2
         with:
           key: windows
