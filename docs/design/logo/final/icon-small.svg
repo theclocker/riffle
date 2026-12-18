@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Riffle app icon for 16-24 px: bigger page, three heavy lines. -->
+  <rect x="0" y="0" width="1024" height="1024" rx="200" fill="#1D6A93"/>
+  <path fill="#F8FAFC" d="M 264 112 H 560 L 824 376 V 848 a 64 64 0 0 1 -64 64 H 264 a 64 64 0 0 1 -64 -64 V 176 a 64 64 0 0 1 64 -64 Z"/>
+  <g stroke="#1D6A93" stroke-opacity="0.55" stroke-width="56" stroke-linecap="round">
+    <path d="M 312 560 H 712 M 312 680 H 712 M 312 800 H 712"/>
+  </g>
+  <path fill="#9CCBE4" d="M 560 112 L 824 376 C 776 412 680 456 612 448 C 572 444 552 420 548 384 C 542 306 548 186 560 112 Z"/>
+</svg>

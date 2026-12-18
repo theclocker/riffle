@@ -1,0 +1,17 @@
+# Lint configuration: https://doc.rust-lang.org/clippy/lint_configuration.html
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = false
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 15
+excessive-nesting-threshold = 5
+max-fn-params-bools = 1
+avoid-breaking-exported-api = false
+doc-valid-idents = ["CCITT", "SciFAX", "SatisFAXtion", "iPhoto", "GPUI", "PDFKit", "CUPS", "XDG", "macOS", ".."]
+disallowed-methods = [
+  { path = "std::thread::sleep", reason = "blocks the UI thread; use the gpui background executor timer" },
+  { path = "std::process::exit", reason = "skips destructors and settings flush; quit through gpui" },
+  { path = "std::env::set_var", reason = "unsound with threads (unsafe in edition 2024)" },
+]

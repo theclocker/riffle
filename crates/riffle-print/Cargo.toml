@@ -1,0 +1,20 @@
+[package]
+name = "riffle-print"
+description = "PDF export and print hand-off for Riffle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+riffle-fax.workspace = true
+thiserror.workspace = true
+pdf-writer.workspace = true
+miniz_oxide = "0.8"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

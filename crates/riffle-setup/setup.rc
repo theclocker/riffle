@@ -1,0 +1,2 @@
+// Windows resources: the installer shows Riffle's icon.
+1 ICON "../riffle-app/assets/icons/riffle.ico"

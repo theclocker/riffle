@@ -1,0 +1,94 @@
+# Builds the Windows installer on Linux and publishes it as a GitHub release
+# when a version tag (v1.2.3) is pushed. The installer is attached as
+# Riffle-Setup.exe, which the website's download button and the app's
+# updater both use.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TARGET: x86_64-pc-windows-msvc
+  # Precompiled Direct3D shaders (fxc.exe only exists on Windows).
+  GPUI_SHADERS_DIR: ${{ github.workspace }}/build/windows-shaders
+  # Link the C runtime statically: the exe runs without the Visual C++
+  # redistributable.
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+
+jobs:
+  windows-installer:
+    name: Build Riffle-Setup.exe
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Work out the version
+        id: version
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          version="${tag#v}"
+          crate=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)"/\1/')
+          if [ "$version" != "$crate" ]; then
+            echo "::error::Tag $tag does not match the workspace version $crate"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install the pinned Rust toolchain and Windows target
+        run: |
+          rustup toolchain install
+          rustup target add "$TARGET"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-xwin
+      - name: LLVM tools for cross-compiling
+        run: ./build/ci-llvm.sh
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+      - name: Build Riffle
+        run: cargo xwin build --release --target "$TARGET" -p riffle-app
+      - name: Build the installer around it
+        env:
+          RIFFLE_SETUP_PAYLOAD: ${{ github.workspace }}/target/x86_64-pc-windows-msvc/release/riffle.exe
+        run: cargo xwin build --release --target "$TARGET" -p riffle-setup
+      - name: Check the executables
+        run: |
+          out="target/$TARGET/release"
+          ls -la "$out/riffle.exe" "$out/riffle-setup.exe"
+          for exe in riffle.exe riffle-setup.exe; do
+            # A static C runtime means no VCRUNTIME*.dll import.
+            if llvm-objdump -p "$out/$exe" | grep -i 'DLL Name: vcruntime'; then
+              echo "::error::$exe still needs the Visual C++ runtime"
+              exit 1
+            fi
+          done
+          llvm-objdump -p "$out/riffle.exe" | grep 'DLL Name' | sort -u
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp "target/$TARGET/release/riffle-setup.exe" dist/Riffle-Setup.exe
+          cd dist && sha256sum Riffle-Setup.exe > Riffle-Setup.exe.sha256 && cat Riffle-Setup.exe.sha256
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+          notes="release-notes/${tag}.md"
+          [ -f "$notes" ] || notes=/dev/null
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" dist/* --title "Riffle ${{ steps.version.outputs.version }}" --notes-file "$notes"
+          fi

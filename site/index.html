@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riffle — a calm library and reader for your guitar tabs</title>
+<meta name="description" content="Riffle keeps your scanned guitar tabs in one place: browse folders, preview pages, read, print and save them as PDF or images. Free for Windows.">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --canvas: #EDF2F5; --chrome: #E2EAF0; --raised: #F8FAFC; --hairline: #CCD7E0;
+  --text: #142029; --muted: #465663; --accent: #1D6A93; --wash: #D3E5EF;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 17px/1.6 Figtree, system-ui, sans-serif; color: var(--text); background: var(--canvas); }
+a { color: var(--accent); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+header.top img { height: 40px; }
+header.top nav a { margin-left: 22px; text-decoration: none; color: var(--muted); font-weight: 500; }
+header.top nav a:hover { color: var(--accent); }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding: 48px 0 72px; }
+.hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; margin: 0 0 18px; font-weight: 800; letter-spacing: -0.01em; }
+.hero p.lede { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.button { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 17px; }
+.button.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(29, 106, 147, .3); }
+.button.primary:hover { background: #185a7d; }
+.button.secondary { background: var(--raised); color: var(--text); border: 1px solid var(--hairline); }
+.button svg { width: 20px; height: 20px; }
+.meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.shot { border-radius: 12px; border: 1px solid var(--hairline); box-shadow: 0 24px 60px rgba(20, 32, 41, .18); width: 100%; display: block; background: #fff; }
+section { padding: 64px 0; }
+section.band { background: var(--raised); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+h2 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 800; }
+.sub { color: var(--muted); margin: 0 0 36px; max-width: 46em; }
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: center; margin-bottom: 64px; }
+.feature:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.feature:nth-child(even) .copy { order: 2; }
+.feature h3 { font-size: 24px; margin: 0 0 10px; }
+.feature p { color: var(--muted); margin: 0 0 12px; }
+.feature ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.formats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.formats span { background: var(--wash); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.step { background: var(--raised); border: 1px solid var(--hairline); border-radius: 14px; padding: 22px; }
+.step b { display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; align-items: center; justify-content: center; margin-bottom: 10px; }
+.step p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.note { margin-top: 26px; padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--wash); border-radius: 0 10px 10px 0; font-size: 16px; }
+footer { padding: 40px 0 56px; color: var(--muted); font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 860px) {
+  .hero, .feature, .feature:nth-child(even) { grid-template-columns: 1fr; }
+  .feature:nth-child(even) .copy { order: 0; }
+  .steps { grid-template-columns: 1fr; }
+  header.top nav { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <img src="img/logo.svg" alt="Riffle">
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/theclocker/riffle">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Your guitar tabs, finally in one calm place.</h1>
+    <p class="lede">Riffle keeps your scanned and downloaded tabs together: browse your folders, preview any page, read comfortably, then print or save them as PDF or images.</p>
+    <div class="cta">
+      <a class="button primary" id="download" href="https://github.com/theclocker/riffle/releases/latest/download/Riffle-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download for Windows
+      </a>
+      <a class="button secondary" href="https://github.com/theclocker/riffle/releases">All releases</a>
+    </div>
+    <div class="meta" id="version">Free · Windows 10 and 11 (64-bit) · installs without an administrator password</div>
+  </div>
+  <img class="shot" src="img/library.png" alt="Riffle's library: recently read tabs, pinned folders and libraries">
+</div>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>Made for musicians, not file managers</h2>
+    <p class="sub">Everything works with just the mouse, and a one-minute tour shows you around the first time you open it.</p>
+
+    <div class="feature">
+      <div class="copy">
+        <h3>Browse like a drive, read like a book</h3>
+        <p>Add the folders where your tabs live. Riffle shows them with real page previews, so you find the song by looking at it.</p>
+        <ul><li>Preview panel with page details</li><li>Recent, favourites and pinned folders</li><li>Search by name across every library</li></ul>
+      </div>
+      <img class="shot" src="img/folder.png" alt="A folder of tabs with a preview panel">
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <h3>Four ways to read</h3>
+        <p>Single page, two pages side by side like an open magazine, or one continuous strip that scrolls down or sideways.</p>
+        <ul><li>Zoom, fit page or fit width</li><li>Rotate, and a night mode for dark rooms</li><li>Page strip for jumping around</li></ul>
+      </div>
+      <img class="shot" src="img/reader.png" alt="Two pages of a tab side by side">
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <h3>Old scans, cleaned up</h3>
+        <p>Black scanner borders are cropped away and pages scanned upside down are turned the right way up. Your files are never changed.</p>
+        <div class="formats"><span>PDF</span><span>PNG</span><span>JPEG</span><span>TIFF</span><span>GIF</span><span>BMP</span><span>WebP</span><span>Fax (.001, .sci, .dcx, .fax)</span></div>
+      </div>
+      <img class="shot" src="img/scroll.png" alt="Continuous vertical scrolling through a tab">
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <h3>Print, or save as PDF or images</h3>
+        <p>See exactly what you'll get before printing. Add a title to the top of the page, choose the pages and paper, and print or save.</p>
+      </div>
+      <img class="shot" src="img/print.png" alt="The Print and save dialog with a preview">
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install in a minute</h2>
+    <p class="sub">Riffle installs for your user account only, so it never asks for an administrator password. It updates itself when a new version comes out.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Download</h3><p>Get <strong>Riffle-Setup.exe</strong> with the button above.</p></div>
+      <div class="step"><b>2</b><h3>Run it</h3><p>Choose where to install, tick the desktop shortcut if you like, and press <strong>Install</strong>.</p></div>
+      <div class="step"><b>3</b><h3>Add your tabs</h3><p>Riffle opens with a short tour. Point it at the folder where your tabs are.</p></div>
+    </div>
+    <p class="note"><strong>“Windows protected your PC”?</strong> Riffle is new and not yet signed with a paid certificate, so Windows SmartScreen may warn you the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+    <p style="margin-top:40px"><img class="shot" style="max-width:560px" src="img/installer.png" alt="The Riffle installer"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Riffle is free and open source (Apache-2.0).</span>
+    <span><a href="https://github.com/theclocker/riffle">Source</a> · <a href="https://github.com/theclocker/riffle/issues">Report a problem</a> · <a href="https://github.com/theclocker/riffle/releases">Releases</a></span>
+  </div>
+</footer>
+
+<script>
+// Show the latest version and download size under the button.
+fetch("https://api.github.com/repos/theclocker/riffle/releases/latest")
+  .then((response) => response.ok ? response.json() : null)
+  .then((release) => {
+    if (!release) return;
+    const setup = (release.assets || []).find((asset) => asset.name === "Riffle-Setup.exe");
+    const size = setup ? ` · ${(setup.size / 1048576).toFixed(0)} MB` : "";
+    document.getElementById("version").textContent =
+      `Version ${release.tag_name.replace(/^v/, "")}${size} · Windows 10 and 11 (64-bit) · no administrator password needed`;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>

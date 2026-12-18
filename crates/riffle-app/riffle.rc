@@ -1,0 +1,2 @@
+// Windows resources: the app icon. gpui loads icon id 1 for every window.
+1 ICON "assets/icons/riffle.ico"

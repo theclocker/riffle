@@ -1,0 +1,36 @@
+[package]
+name = "riffle-setup"
+description = "Riffle's Windows installer, updater and uninstaller"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "riffle-setup"
+path = "src/main.rs"
+
+[dependencies]
+riffle-brand.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+gpui-component.workspace = true
+gpui-kit-assets.workspace = true
+directories.workspace = true
+miniz_oxide.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-registry.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[build-dependencies]
+embed-resource = "3.0"
+miniz_oxide.workspace = true
+
+[lints]
+workspace = true

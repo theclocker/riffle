@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riffle logo options</title>
+<meta name="claude:search" content="A comparison board of logo directions for Riffle, a guitar-tab reader app. Each direction shows its app icon, a horizontal lockup and small-size previews on a white page in deep sonic blue and navy, followed by a gallery of alternative wordmarks. Like a brand identity presentation or logo shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10181e);--ink:light-dark(#142029,#e6edf2);--soft:light-dark(#465663,#a7b5c0);--line:light-dark(#d6dfe6,#2a3740);--blue:#1D6A93;--tile:#ffffff;--band:light-dark(#1D6A93,#163e55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:40px 0 36px}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800}
+header p{margin:0;max-width:68ch;color:#d9ebf5}
+.hero{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px}
+.hero a{display:block;background:#fff;border-radius:18px;padding:10px;text-decoration:none;color:#142029;font-weight:600;font-size:14px;text-align:center}
+.hero img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+h2{font-size:30px;line-height:1.1;margin:56px 0 6px}
+.lede{color:var(--soft);margin:0 0 22px;max-width:70ch}
+.dir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:28px 0;border-top:1px solid var(--line)}
+.dir h3{font-size:24px;margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.dir h3 b{color:var(--blue);font-size:15px}
+.dir p{margin:0 0 14px;color:var(--soft)}
+.icon{background:var(--tile);border-radius:22px;border:1px solid var(--line);padding:14px}
+.icon img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.lock{background:var(--tile);border-radius:22px;border:1px solid var(--line);padding:14px;display:grid;place-items:center}
+.lock img{width:100%;max-height:260px;object-fit:contain}
+.small{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--soft)}
+.small span{display:flex;gap:8px;align-items:center}
+.small img{background:#fff;border-radius:4px;border:1px solid var(--line)}
+.pc{list-style:none;padding:0;margin:0;font-size:15px}
+.pc li{padding-left:22px;position:relative;margin:4px 0}
+.pc li::before{position:absolute;left:0;font-weight:800}
+.pc .y::before{content:"+";color:var(--blue)}.pc .n::before{content:"–";color:#a5462e}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.words figure{margin:0;background:var(--tile);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.words img{width:100%;aspect-ratio:2/1;object-fit:contain;display:block;background:#fff}
+.words figcaption{padding:10px 14px;font-size:14px}
+.words figcaption b{display:block;font-size:15px}
+.note{margin:56px 0 64px;padding:22px 24px;border-left:4px solid #c2862b;background:light-dark(#fff7ea,#2a2214);border-radius:0 14px 14px 0}
+.note h2{margin:0 0 6px;font-size:22px}
+@media(max-width:860px){.hero{grid-template-columns:repeat(3,minmax(0,1fr))}.dir{grid-template-columns:minmax(0,1fr)}.words{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.words{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Five logo directions for Riffle</h1>
+<p>Each one is made from the same parts as the app: guitar tab lines, magazine pages and a pick, in Sonic Blue and navy with Figtree lettering. Pick a direction by its letter, or name parts to combine. AI drafts, to be redrawn as clean vectors once chosen.</p>
+<nav class="hero" id="hero"></nav>
+</div></header>
+<main class="wrap">
+<h2>Directions</h2>
+<p class="lede">The icon is what sits in the taskbar, dock and window title. The lockup is what goes on the home screen header, the About page and the README. The small previews show how each one holds up at real sizes.</p>
+<div id="dirs"></div>
+<h2>Wordmark alternatives</h2>
+<p class="lede">Lettering on its own, for places with no room for a symbol. Any of these can pair with any icon above.</p>
+<div class="words" id="words"></div>
+<section class="note">
+<h2>Check the name before committing to a logo</h2>
+<p>A US trademark application for "RIFFLE" in class 9 (software) is pending, filed on 10 April 2026 by another company, and an iOS app named "Riffle: Playable Feed" launched in January 2026. That matters most if you plan to publish the app. For personal use it does not.</p>
+</section>
+</main>
+<script>
+{
+const D=[
+{k:'A',name:'Dog-ear pick',icon:'i1-pick-page-a',mark:'s4-pick-corner-a',lock:'l1-pick-lockup-a',
+ why:'A sheet of tab whose turned-down corner is a guitar pick. Says both "pages" and "guitar" at a glance.',
+ yes:['Reads instantly as a document app','Pick-shaped dot on the i ties wordmark and icon together','Friendly, rounded, fits Figtree'],
+ no:['Page-with-folded-corner is a common file icon shape']},
+{k:'B',name:'Riffled R',icon:'i2-striped-r-b',mark:'s3-riffle-r-a',lock:'l2-striped-r-word-b',
+ why:'A capital R drawn from the edges of a stack of pages being riffled with a thumb.',
+ yes:['Most distinctive and ownable','Strong at large sizes','Literally illustrates the name'],
+ no:['Thin stripes blur below 24 px, needs a simplified small version']},
+{k:'C',name:'Fanned staff',icon:null,mark:'s1-fanned-staff-a',lock:'l3-fan-lockup-a',
+ why:'Six tab lines that start parallel and fan apart like flipped pages. The ff crossbar continues the line.',
+ yes:['Abstract, calm, musical','Six lines = six guitar strings','Works in one colour'],
+ no:['No app icon yet; would need a tile version','Can read as wind or speed lines']},
+{k:'D',name:'ff string',icon:'i3-ff-a',mark:'s5-ff-monogram-a',lock:'w2-ffl-ligature-gpt',
+ why:'The double f from the name, sharing one crossbar that runs through them like a guitar string.',
+ yes:['Pure typography, very clean','Bold and legible at every size','Navy tile stands out in a dock'],
+ no:['Says less about pages or tabs','ff alone may not read as "Riffle"']},
+{k:'E',name:'Folded R',icon:'i4-folded-r-a',mark:null,lock:'w8-page-corner-r-gpt',
+ why:'A plain Figtree R whose bowl has a dog-eared page corner. The quietest option.',
+ yes:['Simplest to redraw and scale','Looks like a finished product today','Pairs with a plain wordmark'],
+ no:['Least musical of the five']}
+];
+const W=[
+['w7-soft-rounded-gpt','Soft rounded, pick dot','Heavy and friendly; the i is dotted with a pick.'],
+['v1-vector-word-a','Pick dot + ff string','Both details at once, drawn as true vectors (SVG).'],
+['w1-figtree-refined-a','Figtree, blue dot','The app font itself with a Sonic Blue dot. Closest to the current UI.'],
+['w2-ffl-ligature-b','ffl strings','Three equal ascenders read as strings; the l in blue.'],
+['w3-monoline-a','Monoline','A single thin line, like a string. Elegant but light at small sizes.'],
+['w4-tab-staff-b','Tab staff baseline','Letters sitting on faint tab lines.'],
+['w6-stencil-b','Fret cut','One line cuts through every letter, like a fret.'],
+['w8-page-corner-r-gpt','Folded R','Same as direction E.'],
+['w2-ffl-ligature-gpt','ff crossbar','Same as direction D.']
+];
+const im=(n,w,h,a)=>`<img src="img/${n}.jpg" alt="${a}" width="${w}" height="${h}" loading="lazy">`;
+document.getElementById('hero').innerHTML=D.map(d=>`<a href="#dir-${d.k}">${im(d.icon||d.mark,200,200,d.name)}${d.k} · ${d.name}</a>`).join('');
+document.getElementById('dirs').innerHTML=D.map(d=>{const s=d.icon||d.mark;return `<section class="dir" id="dir-${d.k}">
+<div><div class="icon">${im(s,400,400,d.name+' icon')}</div>
+<div class="small"><span>${im(s,48,48,'')}48</span><span>${im(s,32,32,'')}32</span><span>${im(s,16,16,'')}16</span></div></div>
+<div><h3><b>${d.k}</b>${d.name}</h3><p>${d.why}</p>
+<div class="lock">${im(d.lock,1100,450,d.name+' lockup')}</div>
+${d.mark&&d.icon?`<div class="small"><span>Symbol alone ${im(d.mark,72,72,'')}</span></div>`:''}
+<ul class="pc" style="margin-top:14px">${d.yes.map(t=>`<li class="y">${t}</li>`).join('')}${d.no.map(t=>`<li class="n">${t}</li>`).join('')}</ul></div></section>`}).join('');
+document.getElementById('words').innerHTML=W.map(([f,t,c])=>`<figure>${im(f,1100,550,t)}<figcaption><b>${t}</b>${c}</figcaption></figure>`).join('');
+}
+</script>
+</body>
+</html>

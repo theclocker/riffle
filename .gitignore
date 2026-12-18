@@ -1,0 +1,13 @@
+/target/
+# Private: the scanned magazine pages used for development and the
+# screenshots that show them. Tests skip what needs them.
+/samples/
+/docs/screenshots/
+# Personal machine notes.
+/docs/disk-audit.md
+# Editor and OS clutter.
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

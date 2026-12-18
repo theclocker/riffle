@@ -1,0 +1,11 @@
+# Store text with LF; shell scripts must stay LF for the Linux CI.
+* text=auto eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.cso binary
+*.pdf binary
+*.001 binary
