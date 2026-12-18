@@ -5137,7 +5137,7 @@ dependencies = [
 
 [[package]]
 name = "riffle-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "directories",
@@ -5162,7 +5162,7 @@ dependencies = [
 
 [[package]]
 name = "riffle-brand"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "gpui",
  "image",
@@ -5173,14 +5173,14 @@ dependencies = [
 
 [[package]]
 name = "riffle-fax"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "riffle-library"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hayro",
  "image",
@@ -5196,7 +5196,7 @@ dependencies = [
 
 [[package]]
 name = "riffle-print"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "miniz_oxide 0.8.9",
  "pdf-writer",
@@ -5207,14 +5207,14 @@ dependencies = [
 
 [[package]]
 name = "riffle-scan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "riffle-fax",
 ]
 
 [[package]]
 name = "riffle-setup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "directories",
  "embed-resource",
