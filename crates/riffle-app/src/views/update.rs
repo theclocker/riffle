@@ -153,12 +153,19 @@ impl Workspace {
             UpdateState::Downloading(..) => "Updating…".to_owned(),
             _ => return None,
         };
+        // The reader's top bar is full of tools: there the button is an icon
+        // with the text as its tooltip, so nothing is pushed off the edge.
+        let button = Button::new("update-available")
+            .primary()
+            .small()
+            .icon(IconName::CircleArrowUp);
+        let button = if self.is_reader() {
+            button.tooltip(label)
+        } else {
+            button.label(label)
+        };
         Some(
-            Button::new("update-available")
-                .primary()
-                .small()
-                .icon(IconName::CircleArrowUp)
-                .label(label)
+            button
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.update_dialog = true;
                     cx.notify();
@@ -371,7 +378,11 @@ fn download_progress(received: u64, total: u64, palette: &Palette) -> impl IntoE
     };
     v_flex()
         .gap_2()
-        .child(Progress::new("update-progress").value(percent.clamp(0.0, 100.0)))
+        .child(
+            Progress::new("update-progress")
+                .color(palette.accent)
+                .value(percent.clamp(0.0, 100.0)),
+        )
         .child(
             div()
                 .text_sm()

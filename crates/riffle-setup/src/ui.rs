@@ -325,11 +325,13 @@ impl Setup {
         page(title, note)
             .child(div().h(px(12.0)))
             .child(
-                Progress::new("setup-progress").value(if self.mode == Mode::Uninstall {
-                    60.0
-                } else {
-                    stage.percent().max(8.0)
-                }),
+                Progress::new("setup-progress")
+                    .color(color(colors::ACCENT))
+                    .value(if self.mode == Mode::Uninstall {
+                        60.0
+                    } else {
+                        stage.percent().max(8.0)
+                    }),
             )
             .into_any_element()
     }
