@@ -1,6 +1,6 @@
 [package]
 name = "riffle-print"
-description = "PDF export and print hand-off for Riffle"
+description = "PDF export and printing for Riffle"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,15 @@ riffle-fax.workspace = true
 thiserror.workspace = true
 pdf-writer.workspace = true
 miniz_oxide = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_UI_Controls_Dialogs",
+] }
 
 [dev-dependencies]
 tempfile.workspace = true

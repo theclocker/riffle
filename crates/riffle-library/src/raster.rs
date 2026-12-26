@@ -40,17 +40,25 @@ pub fn pdf_page_count(path: &Path) -> Result<usize, LibraryError> {
     Ok(open_pdf(path)?.pages().len())
 }
 
-/// Draws page `index` of a PDF.
+/// Draws page `index` of a PDF at the resolution of the fax scans.
 ///
 /// # Errors
 /// I/O errors, a missing page, or [`LibraryError::Raster`].
 pub fn pdf_page(path: &Path, index: usize) -> Result<Bitmap, LibraryError> {
+    pdf_page_at(path, index, PDF_DPI)
+}
+
+/// Draws page `index` of a PDF at `dpi` dots per inch, for a printer.
+///
+/// # Errors
+/// I/O errors, a missing page, or [`LibraryError::Raster`].
+pub fn pdf_page_at(path: &Path, index: usize, dpi: f32) -> Result<Bitmap, LibraryError> {
     let pdf = open_pdf(path)?;
     let page = pdf
         .pages()
         .get(index)
         .ok_or_else(|| raster_error(path, format!("it has no page {}", index.saturating_add(1))))?;
-    let scale = PDF_DPI / PDF_POINTS_PER_INCH;
+    let scale = dpi / PDF_POINTS_PER_INCH;
     let pixmap = hayro::render(
         page,
         &hayro::RenderCache::new(),

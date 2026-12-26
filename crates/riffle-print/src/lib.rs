@@ -1,19 +1,27 @@
-//! PDF export and print hand-off.
+//! PDF export and printing.
 //!
-//! GPUI has no printing API and no crate offers a cross-platform print
-//! dialog, so Riffle prints the way a careful user would: it renders the
-//! pages into a PDF (bilevel scans embedded losslessly as 1-bit images,
-//! scaled to the paper) and hands that PDF to the operating system's viewer,
-//! whose print dialog knows every printer and option on the machine.
-
-#![forbid(unsafe_code)]
+//! Riffle renders the pages into a PDF (bilevel scans embedded losslessly
+//! as 1-bit images, scaled to the paper). To print, Windows' own print
+//! window opens over Riffle and the PDF's pages go to the printer chosen
+//! there. GPUI has no printing API, so that part talks to Windows directly.
+//! Riffle ships for Windows only; development builds on other systems open
+//! the PDF in the default viewer instead.
 
 use std::path::Path;
+#[cfg(not(windows))]
 use std::process::Command;
 
 use miniz_oxide::deflate::{CompressionLevel, compress_to_vec_zlib};
 use pdf_writer::{Content, Filter, Finish, Name, Pdf, Rect, Ref, Str, TextStr};
 use riffle_fax::{Bitmap, Resolution};
+
+#[cfg(any(windows, test))]
+mod sheet;
+#[cfg(windows)]
+mod system_dialog;
+
+#[cfg(windows)]
+pub use system_dialog::print_with_system_dialog;
 
 /// Points per inch in PDF user space.
 const POINTS_PER_INCH: f32 = 72.0;
@@ -41,9 +49,48 @@ pub enum PrintError {
         #[source]
         source: std::io::Error,
     },
-    /// The system viewer could not be launched.
-    #[error("could not open the PDF with the system viewer: {0}")]
+    /// The print window or the system viewer could not be started.
+    #[error("could not start printing: {0}")]
     Launch(#[source] std::io::Error),
+    /// The system refused a printing step.
+    #[error("could not print: {0}")]
+    System(String),
+    /// A page could not be drawn for the printer.
+    #[error("could not print a page: {0}")]
+    Page(String),
+}
+
+/// How a visit to the system's print window ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// The pages are with the printer.
+    Printed,
+    /// The user closed the window without printing.
+    Cancelled,
+}
+
+/// Draws page `index` at a resolution in dots per inch.
+pub type DrawPage<'a> = dyn Fn(usize, f64) -> Result<Bitmap, String> + Sync + 'a;
+
+/// What to print through the system's print window.
+pub struct SystemPrint<'a> {
+    /// The job's name in the printer queue.
+    pub name: &'a str,
+    /// How many pages there are.
+    pub pages: usize,
+    /// The window the print window belongs to (an `HWND`).
+    pub owner: isize,
+    /// Draws one page.
+    pub draw: &'a DrawPage<'a>,
+}
+
+impl std::fmt::Debug for SystemPrint<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SystemPrint")
+            .field("name", &self.name)
+            .field("pages", &self.pages)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Paper sizes offered in the print sheet.
@@ -226,27 +273,24 @@ pub fn export_pdf(
     })
 }
 
-/// Opens `path` with the system's default viewer, where the user prints it
-/// with the platform's own print dialog.
+/// Opens `path` with the system's default viewer, for systems without
+/// `print_with_system_dialog`.
 ///
 /// # Errors
 /// [`PrintError::Launch`] when the viewer cannot be started.
+#[cfg(not(windows))]
 pub fn open_with_system_viewer(path: &Path) -> Result<(), PrintError> {
-    let mut command = if cfg!(target_os = "windows") {
-        let mut command = Command::new("explorer.exe");
-        command.arg(path);
-        command
-    } else if cfg!(target_os = "macos") {
-        let mut command = Command::new("open");
-        command.arg(path);
-        command
+    let opener = if cfg!(target_os = "macos") {
+        "open"
     } else {
-        let mut command = Command::new("xdg-open");
-        command.arg(path);
-        command
+        "xdg-open"
     };
     // The viewer outlives this call; the child handle is intentionally dropped.
-    command.spawn().map(drop).map_err(PrintError::Launch)
+    Command::new(opener)
+        .arg(path)
+        .spawn()
+        .map(drop)
+        .map_err(PrintError::Launch)
 }
 
 /// `text` in the `WinAnsiEncoding` used by the title font: Latin-1 passes

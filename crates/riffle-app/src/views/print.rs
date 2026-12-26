@@ -158,7 +158,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Prints: renders a PDF and opens it in the system viewer.
+    /// Prints: renders a PDF, then opens the system's print window for it.
     fn run_print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(job) = self.print_job(cx) else {
             return;
@@ -167,9 +167,10 @@ impl Workspace {
             .paths
             .print_spool
             .join(format!("{}.pdf", job.file_stem()));
+        let owner = native_handle(window);
         self.close_print_dialog(cx);
         self.run_output(
-            move || printing::save_pdf(&job, &destination, true),
+            move || printing::print(&job, &destination, owner),
             window,
             cx,
         );
@@ -187,7 +188,11 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = choice.await {
                 this.update_in(cx, |this, window, cx| {
-                    this.run_output(move || printing::save_pdf(&job, &path, false), window, cx);
+                    this.run_output(
+                        move || printing::save_pdf(&job, &path).map(Some),
+                        window,
+                        cx,
+                    );
                 })
                 .if_alive();
             }
@@ -212,7 +217,11 @@ impl Workspace {
                 && let Some(folder) = paths.into_iter().next()
             {
                 this.update_in(cx, |this, window, cx| {
-                    this.run_output(move || printing::save_images(&job, &folder), window, cx);
+                    this.run_output(
+                        move || printing::save_images(&job, &folder).map(Some),
+                        window,
+                        cx,
+                    );
                 })
                 .if_alive();
             }
@@ -220,10 +229,11 @@ impl Workspace {
         .detach();
     }
 
-    /// Runs an output job off the UI thread and reports how it went.
+    /// Runs an output job off the UI thread and reports how it went; a job
+    /// the user cancelled (`None`) ends quietly.
     fn run_output(
         &mut self,
-        work: impl FnOnce() -> Result<String, String> + Send + 'static,
+        work: impl FnOnce() -> Result<Option<String>, String> + Send + 'static,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -235,10 +245,12 @@ impl Workspace {
             this.update_in(cx, |this, window, cx| {
                 this.printing = false;
                 let notification = match result {
-                    Ok(message) => Notification::success(message),
-                    Err(error) => Notification::error(error),
+                    Ok(message) => message.map(Notification::success),
+                    Err(error) => Some(Notification::error(error)),
                 };
-                window.push_notification(notification, cx);
+                if let Some(notification) = notification {
+                    window.push_notification(notification, cx);
+                }
                 cx.notify();
             })
             .if_alive();
@@ -560,6 +572,22 @@ fn choice(
         button.outline()
     }
     .on_click(on_click)
+}
+
+/// The window's `HWND`, which the system's print window opens over.
+#[cfg(windows)]
+fn native_handle(window: &Window) -> isize {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match HasWindowHandle::window_handle(window).map(|handle| handle.as_raw()) {
+        Ok(RawWindowHandle::Win32(handle)) => handle.hwnd.get(),
+        _ => 0,
+    }
+}
+
+/// Only Windows' print window needs its owner.
+#[cfg(not(windows))]
+const fn native_handle(_: &Window) -> isize {
+    0
 }
 
 /// The folder holding `path`, for save dialogs.

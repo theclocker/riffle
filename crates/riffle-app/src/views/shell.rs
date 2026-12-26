@@ -7,8 +7,8 @@ use gpui_component::{Disableable as _, Selectable as _, Sizable as _};
 use std::path::{Path, PathBuf};
 
 use gpui::{
-    AnyElement, Context, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    AnyElement, Context, Div, FontWeight, InteractiveElement, IntoElement, MouseButton,
+    ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::breadcrumb::{Breadcrumb, BreadcrumbItem};
@@ -61,42 +61,65 @@ impl Workspace {
                     .gap_1()
                     .pr_2()
                     .items_center()
-                    .when(!reader, |bar| bar.child(self.render_sidebar_toggle(cx)))
-                    .child(spotlight(
-                        self.render_history_buttons(cx),
-                        self.tour_highlights(TourTarget::Back),
-                        &palette,
+                    .when(!reader, |bar| {
+                        bar.child(clickable(
+                            "sidebar",
+                            div().child(self.render_sidebar_toggle(cx)),
+                        ))
+                    })
+                    .child(clickable(
+                        "history",
+                        spotlight(
+                            self.render_history_buttons(cx),
+                            self.tour_highlights(TourTarget::Back),
+                            &palette,
+                        ),
                     ))
                     .child(div().w(px(10.0)))
-                    .child(self.render_breadcrumb(cx))
+                    .child(clickable(
+                        "breadcrumb",
+                        div()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .child(self.render_breadcrumb(cx)),
+                    ))
                     .child(div().flex_1().min_w(px(12.0)))
                     .when(reader, |bar| {
-                        bar.child(spotlight(
-                            self.render_page_control(cx),
-                            self.tour_highlights(TourTarget::PageControl),
-                            &palette,
+                        bar.child(clickable(
+                            "pages",
+                            spotlight(
+                                self.render_page_control(cx),
+                                self.tour_highlights(TourTarget::PageControl),
+                                &palette,
+                            ),
                         ))
                         .child(div().flex_1())
                     })
                     .when(!reader, |bar| {
-                        bar.child(spotlight(
-                            div().w(px(280.0)).child(
-                                Input::new(&self.search_input)
-                                    .small()
-                                    .cleanable(true)
-                                    .prefix(
-                                        Icon::new(IconName::Search)
-                                            .small()
-                                            .text_color(palette.text_muted),
-                                    ),
+                        bar.child(clickable(
+                            "search",
+                            spotlight(
+                                div().w(px(280.0)).child(
+                                    Input::new(&self.search_input)
+                                        .small()
+                                        .cleanable(true)
+                                        .prefix(
+                                            Icon::new(IconName::Search)
+                                                .small()
+                                                .text_color(palette.text_muted),
+                                        ),
+                                ),
+                                self.tour_highlights(TourTarget::Search),
+                                &palette,
                             ),
-                            self.tour_highlights(TourTarget::Search),
-                            &palette,
                         ))
                     })
-                    .children(self.render_update_button(cx))
-                    .child(tools)
-                    .child(overflow_menu()),
+                    .children(
+                        self.render_update_button(cx)
+                            .map(|button| clickable("update", div().child(button))),
+                    )
+                    .child(clickable("tools", div().child(tools)))
+                    .child(clickable("menu", div().child(overflow_menu()))),
             )
     }
 
@@ -189,7 +212,7 @@ impl Workspace {
         if let Some(tail) = tail {
             crumbs = crumbs.child(BreadcrumbItem::new(tail));
         }
-        div().min_w_0().overflow_hidden().child(crumbs)
+        crumbs
     }
 
     fn render_library_tools(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -921,6 +944,22 @@ fn overflow_menu() -> impl IntoElement {
         })
 }
 
+/// Makes a control in the top bar clickable on Windows.
+///
+/// The top bar doubles as the window's title bar. Windows treats a press
+/// there as the start of a window move, and its move loop swallows the
+/// release, so anything that acts on a completed click (buttons,
+/// breadcrumbs) would never fire. `occlude` takes the control out of the
+/// drag area; stopping the press covers a click that lands before the
+/// pointer's new position is known (a tap, say). The gaps between controls
+/// still move the window. Tests find the control by `name`.
+fn clickable<E: InteractiveElement>(name: &'static str, control: E) -> E {
+    control
+        .debug_selector(|| name.to_owned())
+        .occlude()
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+}
+
 /// The icon that stands for a reader layout.
 const fn layout_icon(layout: ReaderLayout) -> IconName {
     match layout {
@@ -1013,5 +1052,171 @@ mod tests {
         assert_eq!(plural(3, "page"), "3 pages");
         assert_eq!(plural(2, "library"), "2 libraries");
         assert_eq!(plural(0, "result"), "0 results");
+    }
+}
+
+#[cfg(test)]
+mod top_bar_tests {
+    use std::path::Path;
+
+    use gpui::{
+        AppContext as _, Bounds, Entity, Modifiers, MouseButton, MouseDownEvent, Pixels,
+        PlatformInput, Point, TestAppContext, VisualTestContext, point, px,
+    };
+    use riffle_library::{Route, Settings};
+
+    use crate::workspace::{AppPaths, Workspace};
+
+    /// Opens the app on a tab two folders deep in a library.
+    fn open_tab(home: &Path, cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
+        let library = home.join("Tabs");
+        let folder = library.join("Blues");
+        std::fs::create_dir_all(&folder).unwrap();
+        let tab = folder.join("riff.png");
+        image::GrayImage::from_pixel(120, 160, image::Luma([255]))
+            .save(&tab)
+            .unwrap();
+        let paths = AppPaths {
+            settings: home.join("settings.toml"),
+            thumbnails: home.join("thumbnails"),
+            print_spool: home.join("print"),
+        };
+        Settings {
+            libraries: vec![library],
+            check_updates: false,
+            tour_seen: true,
+            ..Settings::default()
+        }
+        .save(&paths.settings)
+        .unwrap();
+        cx.update(gpui_component::init);
+        let (root, window) = cx.add_window_view(|window, cx| {
+            let workspace = cx.new(|cx| Workspace::new(paths, Some(tab), window, cx));
+            gpui_component::Root::new(workspace, window, cx)
+        });
+        let workspace = root.read_with(window, |root, _| {
+            root.view().clone().downcast::<Workspace>().unwrap()
+        });
+        window.run_until_parked();
+        let window = window.clone();
+        (workspace, window)
+    }
+
+    fn bounds(name: &'static str, cx: &mut VisualTestContext) -> Bounds<Pixels> {
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        cx.debug_bounds(name)
+            .unwrap_or_else(|| panic!("{name} is not drawn"))
+    }
+
+    /// Whether Riffle keeps a press at `at` for itself. If not, Windows
+    /// takes it as the start of a window move and the click is lost.
+    fn keeps_press(at: Point<Pixels>, cx: &mut VisualTestContext) -> bool {
+        cx.simulate_mouse_move(at, None, Modifiers::default());
+        let press = PlatformInput::MouseDown(MouseDownEvent {
+            button: MouseButton::Left,
+            position: at,
+            modifiers: Modifiers::default(),
+            click_count: 1,
+            first_mouse: false,
+        });
+        cx.update(|window, cx| !window.dispatch_event(press, cx).propagate)
+    }
+
+    fn release(at: Point<Pixels>, cx: &mut VisualTestContext) {
+        cx.simulate_mouse_up(at, MouseButton::Left, Modifiers::default());
+        cx.run_until_parked();
+    }
+
+    /// A click as Windows delivers it: without the press, no release.
+    fn click(at: Point<Pixels>, cx: &mut VisualTestContext) {
+        if keeps_press(at, cx) {
+            release(at, cx);
+        }
+    }
+
+    fn along(bounds: Bounds<Pixels>, fraction: f32) -> Point<Pixels> {
+        point(
+            bounds.left() + bounds.size.width * fraction,
+            bounds.center().y,
+        )
+    }
+
+    #[gpui::test]
+    fn no_control_in_the_top_bar_drags_the_window(cx: &mut TestAppContext) {
+        let home = tempfile::tempdir().unwrap();
+        let (workspace, mut cx) = open_tab(home.path(), cx);
+        // Released away from the control, so nothing is clicked.
+        let away = point(px(400.0), px(400.0));
+        for name in ["history", "breadcrumb", "pages", "tools", "menu"] {
+            let at = bounds(name, &mut cx).center();
+            assert!(keeps_press(at, &mut cx), "reader: {name}");
+            release(away, &mut cx);
+        }
+        workspace.update_in(&mut cx, |workspace, window, cx| {
+            workspace.navigate(Route::Home, window, cx);
+        });
+        for name in [
+            "sidebar",
+            "history",
+            "breadcrumb",
+            "search",
+            "tools",
+            "menu",
+        ] {
+            let at = bounds(name, &mut cx).center();
+            assert!(keeps_press(at, &mut cx), "library: {name}");
+            release(away, &mut cx);
+        }
+        let crumbs = bounds("breadcrumb", &mut cx);
+        let gap = point(crumbs.right() + px(30.0), crumbs.center().y);
+        assert!(!keeps_press(gap, &mut cx), "the empty bar moves the window");
+    }
+
+    #[gpui::test]
+    fn up_breadcrumbs_and_print_work_from_an_open_tab(cx: &mut TestAppContext) {
+        let home = tempfile::tempdir().unwrap();
+        let library = home.path().join("Tabs");
+        let folder = library.join("Blues");
+        let (workspace, mut cx) = open_tab(home.path(), cx);
+        let route = |cx: &mut VisualTestContext| {
+            workspace.read_with(cx, |workspace, _| workspace.history.route().clone())
+        };
+        assert!(matches!(route(&mut cx), Route::Reader { .. }));
+
+        // Print is the last of the reader's tools.
+        let tools = bounds("tools", &mut cx);
+        let print = point(tools.right() - px(12.0), tools.center().y);
+        click(print, &mut cx);
+        workspace.update(&mut cx, |workspace, cx| {
+            assert!(workspace.print_dialog.is_some());
+            workspace.close_print_dialog(cx);
+        });
+
+        // Up is the last of the three history buttons.
+        let up = along(bounds("history", &mut cx), 5.0 / 6.0);
+        click(up, &mut cx);
+        assert_eq!(
+            route(&mut cx),
+            Route::Folder {
+                path: folder.clone()
+            }
+        );
+        workspace.read_with(&cx, |workspace, _| {
+            assert_eq!(
+                workspace.selected_path(),
+                Some(folder.join("riff.png").as_path())
+            );
+        });
+
+        // Back returns to the tab.
+        let back = along(bounds("history", &mut cx), 1.0 / 6.0);
+        click(back, &mut cx);
+        assert!(matches!(route(&mut cx), Route::Reader { .. }));
+
+        // The first breadcrumb is the library.
+        let crumbs = bounds("breadcrumb", &mut cx);
+        let first = point(crumbs.left() + px(6.0), crumbs.center().y);
+        click(first, &mut cx);
+        assert_eq!(route(&mut cx), Route::Folder { path: library });
     }
 }

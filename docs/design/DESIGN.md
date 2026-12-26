@@ -147,11 +147,10 @@ selection is a 2 px accent outline outside the paper.
 
 GPUI has no print API. Riffle renders the selected pages to a PDF
 (`pdf-writer`), with the bilevel image embedded losslessly and scaled to fit the
-paper with a margin. It then opens the system print path:
-
-- **Windows:** the shell "print" verb on the PDF.
-- **macOS:** `lp`, or Preview.
-- **Linux:** `lp` (CUPS).
+paper with a margin. On Windows it then opens the system's own print window
+(`PrintDlgExW`: the print page on Windows 11, the Print window on Windows 10) and
+sends the PDF's pages to the chosen printer. Other systems only run development
+builds, which open the PDF in the default viewer.
 
 "Export as PDF…" uses the same pipeline and saves the file instead. Options:
 page range, fit or actual size, paper size (A4 / Letter) from the locale.
