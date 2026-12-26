@@ -1,5 +1,5 @@
-//! Turns a document into a PDF or PNG images and, for printing, hands the
-//! PDF to the system viewer whose print dialog knows the user's printers.
+//! Turns a document into a PDF or PNG images and, for printing, opens the
+//! system's own print window for the PDF.
 //! Every output applies the same choices: scan cleanup, the user's rotation,
 //! which pages, paper size and an optional title.
 
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use riffle_fax::{GrayImage, Resolution};
 use riffle_library::{Document, PageRef, Preparation, prepare_page};
-use riffle_print::{PaperSize, PrintOptions, PrintPage, export_pdf, open_with_system_viewer};
+use riffle_print::{PaperSize, PrintOptions, PrintPage, export_pdf};
 
 use crate::pixels::rotate;
 
@@ -51,12 +51,64 @@ impl Job {
     }
 }
 
-/// Writes the job as a PDF at `destination`; with `open`, then opens it in
-/// the system viewer for printing. Returns a user-facing message.
+/// Writes the job as a PDF at `destination`. Returns a user-facing message.
 ///
 /// # Errors
 /// A readable sentence describing what failed.
-pub(crate) fn save_pdf(job: &Job, destination: &Path, open: bool) -> Result<String, String> {
+pub(crate) fn save_pdf(job: &Job, destination: &Path) -> Result<String, String> {
+    write_pdf(job, destination)?;
+    Ok(format!("Saved {}.", destination.display()))
+}
+
+/// Writes the job as a PDF at `spool`, then opens Windows' print window over
+/// `owner` and prints that PDF. Returns a user-facing message, or `None`
+/// when the user cancels.
+///
+/// # Errors
+/// A readable sentence describing what failed.
+#[cfg(windows)]
+pub(crate) fn print(job: &Job, spool: &Path, owner: isize) -> Result<Option<String>, String> {
+    let pages = write_pdf(job, spool)?;
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "printer resolutions are small whole numbers"
+    )]
+    let draw = |index: usize, dpi: f64| {
+        riffle_library::raster::pdf_page_at(spool, index, dpi as f32)
+            .map_err(|error| error.to_string())
+    };
+    let outcome = riffle_print::print_with_system_dialog(&riffle_print::SystemPrint {
+        name: &job.file_stem(),
+        pages,
+        owner,
+        draw: &draw,
+    })
+    .map_err(|error| error.to_string())?;
+    Ok(match outcome {
+        riffle_print::Outcome::Printed => {
+            Some(format!("“{}” was sent to the printer.", job.document.title))
+        }
+        riffle_print::Outcome::Cancelled => None,
+    })
+}
+
+/// Writes the job as a PDF at `spool` and opens it in the default viewer:
+/// Riffle ships for Windows, and this keeps other development builds usable.
+///
+/// # Errors
+/// A readable sentence describing what failed.
+#[cfg(not(windows))]
+pub(crate) fn print(job: &Job, spool: &Path, _owner: isize) -> Result<Option<String>, String> {
+    write_pdf(job, spool)?;
+    riffle_print::open_with_system_viewer(spool).map_err(|error| error.to_string())?;
+    Ok(Some(format!(
+        "“{}” opened in your PDF viewer — print it from there.",
+        job.document.title
+    )))
+}
+
+/// Writes the job as a PDF at `destination` and returns its page count.
+fn write_pdf(job: &Job, destination: &Path) -> Result<usize, String> {
     let pages = job
         .pages()?
         .iter()
@@ -76,15 +128,7 @@ pub(crate) fn save_pdf(job: &Job, destination: &Path, open: bool) -> Result<Stri
         ..PrintOptions::default()
     };
     export_pdf(&pages, &options, destination).map_err(|error| error.to_string())?;
-    if open {
-        open_with_system_viewer(destination).map_err(|error| error.to_string())?;
-        Ok(format!(
-            "“{}” opened in your PDF viewer — print it from there.",
-            job.document.title
-        ))
-    } else {
-        Ok(format!("Saved {}.", destination.display()))
-    }
+    Ok(pages.len())
 }
 
 /// Writes each page as a full-resolution greyscale PNG into `folder`.
@@ -187,7 +231,7 @@ mod tests {
             title: Some("Riff in A".into()),
         };
         let pdf = directory.path().join("out").join("riff.pdf");
-        assert!(save_pdf(&job, &pdf, false).unwrap().contains("Saved"));
+        assert!(save_pdf(&job, &pdf).unwrap().contains("Saved"));
         let bytes = std::fs::read(&pdf).unwrap();
         assert!(bytes.starts_with(b"%PDF"));
         assert!(String::from_utf8_lossy(&bytes).contains("Riff in A"));

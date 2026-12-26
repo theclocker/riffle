@@ -42,7 +42,7 @@ pub(crate) struct AppPaths {
     pub(crate) settings: PathBuf,
     /// Thumbnail cache directory.
     pub(crate) thumbnails: PathBuf,
-    /// Scratch directory for PDFs handed to the system viewer.
+    /// Scratch directory for the PDFs being printed.
     pub(crate) print_spool: PathBuf,
 }
 
@@ -386,7 +386,11 @@ impl Workspace {
         } else {
             folder.parent().map(Path::to_path_buf)
         };
-        let selected = self.history.route().folder().map(Path::to_path_buf);
+        // The parent opens with whatever was left behind selected.
+        let selected = match self.history.route() {
+            Route::Reader { document } => Some(document.clone()),
+            route => route.folder().map(Path::to_path_buf),
+        };
         match target {
             Some(parent) => self.navigate(Route::Folder { path: parent }, window, cx),
             None => self.navigate(Route::Home, window, cx),

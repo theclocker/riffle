@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
@@ -30,6 +30,9 @@ sha2 = "0.11"
 miniz_oxide = "0.8"
 hayro = "0.10"
 windows-registry = "0.6"
+# Same versions as gpui uses, so no second copy is built.
+windows = "0.62"
+raw-window-handle = "0.6"
 toml = "1"
 directories = "6"
 png = "0.18"
